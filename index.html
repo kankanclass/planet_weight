@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>행성별 체중 변환기</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #3b82f6;
+            --moon-color: #cbd5e1;
+            --mars-color: #ef4444;
+            --jupiter-color: #d97706;
+            --saturn-color: #eab308;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Helvetica Neue', 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: radial-gradient(circle at 50% 0%, #1e293b 0%, #0f172a 100%);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            padding: 0;
+            position: relative;
+        }
+
+        /* [추가] 우측 상단 방문자 카운터 스타일 */
+        .visitor-counter {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background-color: rgba(30, 41, 59, 0.8);
+            border: 1px solid #334155;
+            padding: 10px 15px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            backdrop-filter: blur(4px);
+            z-index: 10;
+            text-align: right;
+            line-height: 1.5;
+        }
+        .visitor-counter span {
+            font-weight: 600;
+            color: #ccff00; /* 형광 노란색 강조 */
+            margin-left: 5px;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            padding: 40px 20px;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            border-radius: 24px;
+            padding: 40px 30px;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 1.75rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .input-group label {
+            display: block;
+            text-align: left;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+            background-color: #0f172a;
+            border: 2px solid #334155;
+            border-radius: 12px;
+            padding: 5px 15px;
+            transition: border-color 0.3s ease;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: var(--accent);
+        }
+
+        input[type="number"] {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-main);
+            font-size: 1.5rem;
+            font-weight: 600;
+            padding: 10px 0;
+            outline: none;
+        }
+
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+
+        .unit {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-left: 10px;
+        }
+
+        .buttons-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        button {
+            background-color: #334155;
+            color: var(--text-main);
+            border: none;
+            border-radius: 12px;
+            padding: 16px 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        button:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 15px 25px -5px rgba(0, 0, 0, 0.5);
+            filter: brightness(1.15);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .emoji {
+            font-size: 1.8rem;
+        }
+
+        #btn-moon { background-color: #475569; }
+        #btn-mars { background-color: #991b1b; }
+        #btn-jupiter { background-color: #9a3412; }
+        #btn-saturn { background-color: #a16207; }
+
+        .result-container {
+            background-color: #0f172a;
+            border-radius: 16px;
+            padding: 25px 20px;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            display: none;
+        }
+
+        .result-container.show {
+            opacity: 1;
+            transform: translateY(0);
+            display: block;
+        }
+
+        .result-planet {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+
+        .result-weight {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #ccff00;
+            text-shadow: 0 0 15px rgba(204, 255, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: baseline;
+            gap: 5px;
+        }
+
+        .result-weight span {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-shadow: none;
+        }
+
+        .planet-info {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px dashed #334155;
+            text-align: left;
+            font-size: 0.95rem;
+            color: #cbd5e1;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .planet-info p {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            line-height: 1.4;
+        }
+        
+        .planet-info span.info-label {
+            font-weight: 600;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        .error-message {
+            color: #ef4444;
+            font-size: 0.9rem;
+            margin-top: 8px;
+            display: none;
+            text-align: left;
+        }
+        
+        footer {
+            width: 100%;
+            background-color: rgba(15, 23, 42, 0.95);
+            border-top: 1px solid #334155;
+            padding: 22px 0;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+            box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(8px);
+        }
+
+        @media (max-width: 600px) {
+            /* 모바일 환경에서는 카운터가 중앙 상단 레이아웃을 해치지 않게 상대 위치로 조정 가능 */
+            .visitor-counter {
+                position: static;
+                margin: 15px auto 0;
+                width: calc(100% - 40px);
+                max-width: 480px;
+                text-align: center;
+            }
+            .container {
+                padding: 30px 20px;
+            }
+            .buttons-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            button {
+                padding: 18px 20px;
+                flex-direction: row;
+                font-size: 1.2rem;
+                justify-content: center;
+                gap: 15px;
+            }
+            button:hover {
+                transform: translateY(-3px);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="visitor-counter">
+        오늘 방문자 수: <span id="todayVisitors">Loading...</span><br>
+        총 방문자 수: <span id="totalVisitors">Loading...</span>
+    </div>
+
+    <main class="main-content">
+        <div class="container">
+            <h1>행성별 체중 변환기 🚀</h1>
+            <p class="subtitle">지구에서의 몸무게를 우주의 다른 곳과 비교해보세요!</p>
+            
+            <div class="input-group">
+                <label for="earthWeight">지구에서의 몸무게</label>
+                <div class="input-wrapper">
+                    <input type="number" id="earthWeight" placeholder="0" min="0" step="0.1">
+                    <span class="unit">kg</span>
+                </div>
+                <div class="error-message" id="errorMessage">유효한 몸무게를 입력해주세요.</div>
+            </div>
+
+            <div class="buttons-grid">
+                <button id="btn-moon" data-planet="달" data-gravity="0.165" data-color="var(--moon-color)">
+                    <span class="emoji">🌕</span>
+                    <span>달</span>
+                </button>
+                <button id="btn-mars" data-planet="화성" data-gravity="0.378" data-color="var(--mars-color)">
+                    <span class="emoji">🔴</span>
+                    <span>화성</span>
+                </button>
+                <button id="btn-jupiter" data-planet="목성" data-gravity="2.528" data-color="var(--jupiter-color)">
+                    <span class="emoji">🪐</span>
+                    <span>목성</span>
+                </button>
+                <button id="btn-saturn" data-planet="토성" data-gravity="1.065" data-color="var(--saturn-color)">
+                    <span class="emoji">🪐</span>
+                    <span>토성</span>
+                </button>
+            </div>
+
+            <div class="result-container" id="resultContainer">
+                <div class="result-planet" id="resultPlanetText">선택한 행성에서의 몸무게</div>
+                <div class="result-weight">
+                    <div id="calculatedWeight">0.00</div>
+                    <span>kg</span>
+                </div>
+                
+                <div class="planet-info">
+                    <p><span class="info-label">⏱️ 하루 길이:</span> <span id="infoDay">-</span></p>
+                    <p><span class="info-label">🌡️ 온도 정보:</span> <span id="infoTemp">-</span></p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        &copy; 2026 행성별 체중 변환기. Created by <strong>정왕이</strong>.
+    </footer>
+
+    <script>
+       document.addEventListener('DOMContentLoaded', () => {
+    // -------------------------------------------------------------
+    // [수정 완료] 구글 Apps Script 연동 방문자 카운트 기능
+    // -------------------------------------------------------------
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxQUJdwD-5A-uknaGa90wxLhHPHsY6tTW4poRAPZu9-nxIs6cy_Z2eQAzG11m7rqH1y8A/exec";
+
+    // 조건문을 제거하고 페이지가 로드되면 무조건 실행되도록 수정했습니다.
+    fetch(GAS_WEB_APP_URL)
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('todayVisitors').textContent = data.todayVisitors.toLocaleString();
+            document.getElementById('totalVisitors').textContent = data.totalVisitors.toLocaleString();
+        })
+        .catch(error => {
+            console.error('방문자 데이터를 가져오는데 실패했습니다:', error);
+            document.getElementById('todayVisitors').textContent = '-';
+            document.getElementById('totalVisitors').textContent = '-';
+        });
+
+            // 기존 로직 유지
+            const earthWeightInput = document.getElementById('earthWeight');
+            const buttons = document.querySelectorAll('.buttons-grid button');
+            const resultContainer = document.getElementById('resultContainer');
+            const calculatedWeightEl = document.getElementById('calculatedWeight');
+            const resultPlanetText = document.getElementById('resultPlanetText');
+            const errorMessage = document.getElementById('errorMessage');
+
+            const infoDay = document.getElementById('infoDay');
+            const infoTemp = document.getElementById('infoTemp');
+
+            const planetFacts = {
+                "달": { day: "약 27.3일 (지구 기준)", temp: "-173°C ~ 127°C (일교차 무려 300°C)" },
+                "화성": { day: "약 24시간 37분", temp: "-153°C ~ 20°C (일교차 170°C 이상)" },
+                "목성": { day: "약 9시간 55분 (자전이 매우 빠름)", temp: "약 -145°C (가스 행성이라 구름 기준)" },
+                "토성": { day: "약 10시간 33분", temp: "약 -175°C (가스 행성이라 구름 기준)" }
+            };
+
+            buttons.forEach(button => {
+                const calculateAndShow = (e) => {
+                    if (e.type === 'touchstart') {
+                        e.preventDefault();
+                    }
+
+                    const weightStr = earthWeightInput.value;
+                    const weight = parseFloat(weightStr);
+
+                    if (isNaN(weight) || weight <= 0) {
+                        errorMessage.style.display = 'block';
+                        resultContainer.classList.remove('show');
+                        earthWeightInput.focus();
+                        return;
+                    }
+
+                    errorMessage.style.display = 'none';
+
+                    const planetName = button.getAttribute('data-planet');
+                    const gravityRatio = parseFloat(button.getAttribute('data-gravity'));
+                    const calculatedWeight = Math.round(weight * gravityRatio * 100) / 100;
+
+                    resultPlanetText.innerHTML = `<strong>${planetName}</strong>에서의 몸무게`;
+                    calculatedWeightEl.textContent = calculatedWeight.toFixed(2);
+
+                    if (planetFacts[planetName]) {
+                        infoDay.textContent = planetFacts[planetName].day;
+                        infoTemp.textContent = planetFacts[planetName].temp;
+                    }
+
+                    resultContainer.classList.remove('show');
+                    
+                    setTimeout(() => {
+                        resultContainer.classList.add('show');
+                    }, 50);
+                };
+
+                button.addEventListener('click', calculateAndShow);
+                button.addEventListener('touchstart', calculateAndShow, { passive: false });
+            });
+
+            earthWeightInput.addEventListener('input', () => {
+                if (errorMessage.style.display === 'block') {
+                    errorMessage.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
